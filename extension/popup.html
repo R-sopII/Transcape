@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>网页透明度</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <main>
+    <header class="heading">
+      <img src="icons/icon-48.png" alt="" width="40" height="40">
+      <div><h1>网页透明度</h1><p>让每个页面，拥有自己的轻重。</p></div>
+      <button id="open-configuration" class="button quiet configuration-button" type="button" title="管理网址专属配置" disabled>配置</button>
+    </header>
+
+    <section class="card current-card" aria-labelledby="current-title">
+      <div class="section-heading"><h2 id="current-title">当前标签页</h2><span class="eyebrow">独立设置</span></div>
+      <fieldset id="current-controls" disabled>
+        <label for="current-range" class="value-label">不透明度</label>
+        <div class="value-row"><output id="current-value" for="current-range">—</output><span class="value-caption">数值越低，内容越淡</span></div>
+        <input id="current-range" type="range" min="0" max="100" step="1" value="100" aria-describedby="current-help">
+        <div class="range-labels"><span>0% · 不可见</span><span>100% · 原始效果</span></div>
+        <button id="reset-current" class="button secondary" type="button"><span aria-hidden="true">↺</span> 恢复 100%</button>
+      </fieldset>
+      <p id="current-help" class="help">刷新或在本标签页跳转时保留，关闭后清除。</p>
+      <p id="profile-notice" class="help profile-notice" hidden></p>
+      <p id="unsupported" class="notice" hidden></p>
+      <p id="low-opacity" class="notice" hidden>内容较淡或不可见时，仍可点击扩展图标恢复 100%。</p>
+    </section>
+
+    <section class="card" aria-labelledby="default-title">
+      <div class="section-heading"><h2 id="default-title">新标签页默认值</h2><output id="default-value" for="default-range" class="small-value">—</output></div>
+      <label for="default-range" class="sr-only">新标签页默认不透明度</label>
+      <input id="default-range" type="range" min="0" max="100" step="1" value="100" disabled>
+      <div class="default-footer"><p class="help">只影响之后新开的标签页，<br>不会修改已有页面。</p><button id="save-default" class="button primary" type="button" disabled>保存默认值</button></div>
+    </section>
+
+    <section class="card background-card" aria-labelledby="background-title">
+      <div class="section-heading"><h2 id="background-title">本地背景</h2><span class="eyebrow">未配置网页共用</span></div>
+      <div class="background-tabs" role="tablist" aria-label="背景设置页面">
+        <button id="tab-image" type="button" role="tab" aria-controls="image-settings" aria-selected="true">图片背景</button>
+        <button id="tab-base" type="button" role="tab" aria-controls="base-settings" aria-selected="false" tabindex="-1">底色背景</button>
+      </div>
+      <div id="image-settings" role="tabpanel" aria-labelledby="tab-image" tabindex="0">
+        <div id="background-preview" class="background-preview">
+          <img id="background-image" alt="已选择的本地背景图" hidden>
+          <span id="background-empty">用自己的图片，铺在网页内容下方</span>
+        </div>
+        <p id="background-info" class="background-info">尚未设置背景图</p>
+        <input id="background-file" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" aria-label="选择本地背景图片" aria-describedby="image-help" disabled>
+        <div class="background-actions">
+          <button id="upload-background" class="button primary" type="button" disabled>上传图片</button>
+          <button id="clear-background" class="button quiet" type="button" disabled>清除图片</button>
+        </div>
+        <p id="image-help" class="help">PNG / JPG / WebP，最大 10 MB，图片居中铺满。</p>
+        <label class="toggle-row"><input id="image-enabled" type="checkbox" checked disabled> 显示图片背景</label>
+        <div class="image-fade">
+          <div class="section-heading"><label for="image-opacity" class="value-label">图片不透明度 · 越低越淡</label><output id="image-opacity-value" for="image-opacity" class="small-value">100%</output></div>
+          <input id="image-opacity" type="range" min="0" max="100" step="1" value="100" aria-describedby="image-opacity-help" disabled>
+          <div id="image-opacity-help" class="range-labels"><span>0% · 仅显示底色</span><span>100% · 原图</span></div>
+        </div>
+      </div>
+      <div id="base-settings" role="tabpanel" aria-labelledby="tab-base" tabindex="0" hidden>
+        <div id="base-preview" class="background-preview" role="img" aria-label="当前底色预览"></div>
+        <fieldset id="base-mode" class="base-mode" disabled>
+          <legend class="sr-only">底色来源</legend>
+          <label><input id="base-system" type="radio" name="base-mode" value="system" checked> 跟随系统</label>
+          <label><input id="base-custom" type="radio" name="base-mode" value="custom"> 自选颜色</label>
+        </fieldset>
+        <div class="color-row"><label for="background-color">自选底色</label><input id="background-color" type="color" value="#ffffff" disabled><output id="color-value" for="background-color">#FFFFFF</output></div>
+        <p id="base-help" class="help">跟随系统自动切换浅色与深色底色。</p>
+        <p class="help">底色始终铺在图片下方；切换设置页不会关闭任何背景。</p>
+      </div>
+      <p id="background-help" class="help background-help">当前网页不透明度低于 100% 时显示；自动保存到本机，网址专属配置优先。</p>
+      <div class="theme-settings">
+        <label for="popup-theme">插件页主题</label>
+        <select id="popup-theme" aria-describedby="theme-help" disabled>
+          <option value="system">跟随系统</option>
+          <option value="light">皓月白</option>
+          <option value="dark">日蚀黑</option>
+        </select>
+        <p id="theme-help" class="help">仅改变插件面板外观，不影响网页底色。</p>
+      </div>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite">正在读取设置…</p>
+    <footer class="footnote"><span class="privacy-dot" aria-hidden="true"></span>设置和图片只存本机，不上传、不跨设备同步。</footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>网址配置 · 网页透明度</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="profiles.css">
+  <script type="module" src="profiles.js"></script>
+</head>
+<body>
+  <main>
+    <header class="heading manager-heading">
+      <img src="icons/icon-48.png" alt="" width="40" height="40">
+      <div><h1>网址配置</h1><p>为常用网页保存专属默认值，下次打开自动适配。</p></div>
+      <span class="local-badge">仅本机保存</span>
+    </header>
+    <p class="help manager-help">优先级：本标签页临时调整 → 已保存的网页配置 → 网站配置 → 新标签页默认值。插件页主题独立，不随网址切换。</p>
+    <div class="profiles-layout">
+      <aside class="card profile-sidebar" aria-labelledby="profiles-title">
+        <div class="section-heading"><h2 id="profiles-title">已保存配置</h2><span id="profile-count" class="eyebrow">0 / 100</span></div>
+        <button id="new-profile" class="button secondary" type="button" disabled>＋ 新建配置</button>
+        <p id="profiles-empty" class="help">暂无配置。可以导入当前网页，或手动填写网址。</p>
+        <ul id="profiles-list" aria-label="已保存的网址配置"></ul>
+      </aside>
+      <div class="profile-main">
+        <section class="card import-card" aria-labelledby="import-title">
+          <div class="section-heading"><h2 id="import-title">从当前网页导入</h2><span class="eyebrow">无需重复填写</span></div>
+          <label class="field-label" for="import-tab">来源网页</label>
+          <div class="import-source"><select id="import-tab" disabled><option value="">请选择已打开的普通网页</option></select><button id="refresh-import-tabs" class="button quiet" type="button" disabled>刷新</button></div>
+          <button id="import-current-profile" class="button primary" type="button" disabled>导入当前网页与配置</button>
+          <p class="help">自动带入所选网页的网址、当前不透明度、底色和本地图片。导入仅填入编辑器，点击“保存配置”后才会长期生效。</p>
+        </section>
+        <form id="profile-form" class="card" novalidate>
+          <div class="section-heading"><h2 id="profile-editor-title">新建网址配置</h2><span id="profile-dirty" class="eyebrow" hidden>未保存</span></div>
+          <fieldset id="profile-fields" disabled>
+            <div class="form-field"><label class="field-label" for="profile-name">配置名称 <span class="help">可选</span></label><input id="profile-name" type="text" maxlength="120" placeholder="例如：阅读页"></div>
+            <div class="form-field"><label class="field-label" for="profile-url">网页地址</label><input id="profile-url" type="url" maxlength="4096" placeholder="https://example.com/page" autocomplete="off" spellcheck="false" required></div>
+            <div class="form-field"><label class="field-label" for="profile-scope">匹配范围</label><select id="profile-scope"><option value="page">此网页 · 完整网址</option><option value="site">整个网站 · 同协议与域名</option></select><p id="profile-scope-help" class="help">保留查询参数，忽略 # 片段；同域名的其他网页不会被修改。</p></div>
+            <div class="profile-opacity"><div class="section-heading"><label for="profile-opacity">网页不透明度</label><output id="profile-opacity-value" class="small-value" for="profile-opacity">100%</output></div><input id="profile-opacity" type="range" min="0" max="100" step="1" value="100"><div class="range-labels"><span>0% · 仅背景</span><span>100% · 网站原样</span></div></div>
+            <section class="profile-background" aria-labelledby="profile-base-title">
+              <h3 id="profile-base-title">底色背景</h3>
+              <div class="base-fields"><label for="profile-base-mode">底色来源</label><select id="profile-base-mode"><option value="system">跟随系统</option><option value="custom">自选颜色</option></select></div>
+              <div class="color-row"><label for="profile-color">自选底色</label><input id="profile-color" type="color" value="#ffffff"><output id="profile-color-value" for="profile-color">#FFFFFF</output></div>
+            </section>
+            <section class="profile-background" aria-labelledby="profile-image-title">
+              <h3 id="profile-image-title">图片背景</h3>
+              <div id="profile-preview" class="background-preview"><img id="profile-image" alt="此网址的本地背景图" hidden><span id="profile-image-empty">未设置图片，使用底色</span></div>
+              <p id="profile-image-info" class="background-info">尚未设置背景图</p>
+              <input id="profile-file" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" aria-label="选择此网址的本地背景图片">
+              <div class="background-actions"><button id="profile-upload" class="button quiet" type="button">选择本地图片</button><button id="profile-clear-image" class="button quiet" type="button" disabled>清除图片</button></div>
+              <label class="toggle-row"><input id="profile-image-enabled" type="checkbox" checked> 显示图片背景</label>
+              <div class="image-fade"><div class="section-heading"><label for="profile-image-opacity">图片不透明度</label><output id="profile-image-opacity-value" class="small-value" for="profile-image-opacity">100%</output></div><input id="profile-image-opacity" type="range" min="0" max="100" step="1" value="100"></div>
+              <p class="help">图片叠加在底色上；网页不透明度低于 100% 时才显示。PNG / JPG / WebP，最大 10 MB，只在本机处理和保存。</p>
+            </section>
+            <p class="help snapshot-help">保存的是此网址的独立快照，不修改全局默认值。之后更换全局背景或清除全局图片，不会覆盖已保存的配置。</p>
+          </fieldset>
+          <div class="editor-actions"><button id="save-profile" class="button primary" type="submit" disabled>保存配置</button><button id="delete-profile" class="button danger" type="button" disabled>删除此配置</button></div>
+        </form>
+      </div>
+    </div>
+    <p id="profile-status" class="status" role="status" aria-live="polite">正在读取本机配置…</p>
+    <footer class="footnote"><span class="privacy-dot" aria-hidden="true"></span>只保存主动添加的网址和配置，不记录浏览历史，不上传或同步。</footer>
+  </main>
+</body>
+</html>

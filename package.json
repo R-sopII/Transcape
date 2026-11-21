@@ -1,0 +1,22 @@
+{
+  "name": "chrome-page-opacity",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Per-tab page opacity with configurable defaults, layered local image/base backgrounds independent popup themes and saved URL profiles.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "test:browser": "node --test --test-concurrency=1 tests/browser/*.test.js",
+    "setup:browser": "node scripts/setup-browser.mjs",
+    "check": "node scripts/check.mjs",
+    "icons": "node scripts/generate-icons.mjs",
+    "package": "node scripts/package.mjs",
+    "verify": "npm run check && npm test && npm run test:browser && npm run package"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}
